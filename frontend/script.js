@@ -136,16 +136,27 @@ function setupClock() {
 }
 
 function setupTheme() {
-  const saved = localStorage.getItem("calder-enterprise-theme") || "light";
-  document.documentElement.classList.toggle("dark", saved === "dark");
-  $("#themeToggle").innerHTML = `<i class="fa-solid ${saved === "dark" ? "fa-sun" : "fa-moon"}"></i>`;
+  const saved = localStorage.getItem("calder-enterprise-theme") || "blue";
+  // Clear any existing theme classes, then apply the saved one.
+  document.documentElement.classList.remove("dark", "blue");
+  if (saved === "dark") document.documentElement.classList.add("dark");
+  if (saved === "blue") document.documentElement.classList.add("blue");
+  $("#themeToggle").innerHTML = `<i class="fa-solid ${saved === "dark" ? "fa-sun" : saved === "blue" ? "fa-droplet" : "fa-moon"}"></i>`;
 }
 
 function toggleTheme() {
-  const dark = !document.documentElement.classList.contains("dark");
-  document.documentElement.classList.toggle("dark", dark);
-  localStorage.setItem("calder-enterprise-theme", dark ? "dark" : "light");
-  $("#themeToggle").innerHTML = `<i class="fa-solid ${dark ? "fa-sun" : "fa-moon"}"></i>`;
+  // Cycle themes: blue -> dark -> light -> blue
+  const isDark = document.documentElement.classList.contains("dark");
+  const isBlue = document.documentElement.classList.contains("blue");
+  let next = "light";
+  if (isBlue) next = "dark";
+  else if (isDark) next = "light";
+  else next = "blue";
+  document.documentElement.classList.remove("dark", "blue");
+  if (next === "dark") document.documentElement.classList.add("dark");
+  if (next === "blue") document.documentElement.classList.add("blue");
+  localStorage.setItem("calder-enterprise-theme", next);
+  $("#themeToggle").innerHTML = `<i class="fa-solid ${next === "dark" ? "fa-sun" : next === "blue" ? "fa-droplet" : "fa-moon"}"></i>`;
   Object.values(state.charts).forEach((chart) => chart?.update?.());
 }
 

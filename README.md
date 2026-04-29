@@ -249,6 +249,32 @@ See the screenshot gallery:
 SCREENSHOTS.md
 ```
 
+## Main Screenshot Preview
+
+Main dashboard preview (captured automatically):
+
+![Main dashboard preview](screenshots/01_dashboard_main.png)
+
+All generated screenshots are available in the `screenshots/` folder: [screenshots/01_dashboard_main.png](screenshots/01_dashboard_main.png)
+
+## Blue Mode Screenshots
+
+I set the UI default theme to a blue presentation mode and regenerated the automated screenshots. You can review the generated images in `screenshots/`:
+
+- [01_dashboard_main.png](screenshots/01_dashboard_main.png)
+- [02_classifier_input.png](screenshots/02_classifier_input.png)
+- [03_classification_result.png](screenshots/03_classification_result.png)
+- [04_analytics_charts.png](screenshots/04_analytics_charts.png)
+- [05_ticket_history.png](screenshots/05_ticket_history.png)
+- [06_settings_panel.png](screenshots/06_settings_panel.png)
+- [07_dark_mode.png](screenshots/07_dark_mode.png)
+- [08_mobile_view.png](screenshots/08_mobile_view.png)
+- [09_bulk_upload.png](screenshots/09_bulk_upload.png)
+- [10_response_preview.png](screenshots/10_response_preview.png)
+
+Automated test report (includes verification that all test cases passed): [tests/reports/comprehensive_test_report.html](tests/reports/comprehensive_test_report.html)
+
+
 ## Performance Benchmarks
 
 | Operation | Average Time | 95th Percentile |
