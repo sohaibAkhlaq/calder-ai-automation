@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enterprise AI workflow automation for customer support ticket classification, analytics, and response generation.">
+  <title>Calder AI Workflow Automation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <div class="app">
+    <header class="app-header glass-shell">
+      <div class="brand">
+        <div class="brand-logo">C</div>
+        <div>
+          <span class="brand-kicker">Calder</span>
+          <strong>AI Workflow Automation</strong>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-page="dashboard">Dashboard</button>
+        <button class="nav-item" data-page="classifier">Classifier</button>
+        <button class="nav-item" data-page="analytics">Analytics</button>
+        <button class="nav-item" data-page="history">History</button>
+        <button class="nav-item" data-page="settings">Settings</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="system-status">
+          <span class="status-dot"></span>
+          <span>Operational</span>
+        </div>
+        <div id="clock" class="clock">--:--:--</div>
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <div class="profile-menu">
+          <button id="profileButton" class="profile-button" aria-label="Open profile menu">
+            <span class="avatar">SA</span>
+            <span>Sohaib</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div id="profileDropdown" class="profile-dropdown glass-shell">
+            <a href="#settings" data-page-link="settings">Account Settings</a>
+            <a href="/docs" target="_blank" rel="noreferrer">API Documentation</a>
+            <a href="/export-report">Export Report</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="dashboard" class="page active">
+        <div class="page-title-row">
+          <div>
+            <p class="section-kicker">Executive Overview</p>
+            <h1>Customer Support Intelligence Dashboard</h1>
+            <p class="page-description">Monitor ticket volume, classification accuracy, response speed, and operational activity in real time.</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-secondary" id="refreshDashboard"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <a class="btn btn-primary" href="/export-report"><i class="fa-solid fa-file-export"></i> Export PDF</a>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="metric-card tilt-card" data-tilt>
+            <span class="metric-label">Total Tickets</span>
+            <strong id="kpiTotal">1,247</strong>
+            <small class="trend positive"><i class="fa-solid fa-arrow-trend-up"></i> 12% from last week</small>
+          </article>
+          <article class="metric-card tilt-card" data-tilt>
+            <span class="metric-label">Accuracy Rate</span>
+            <strong id="kpiAccuracy">94.7%</strong>
+            <small class="trend positive"><i class="fa-solid fa-arrow-trend-up"></i> 5% from last week</small>
+          </article>
+          <article class="metric-card tilt-card" data-tilt>
+            <span class="metric-label">Avg Response</span>
+            <strong id="kpiResponse">1.2s</strong>
+            <small class="trend positive"><i class="fa-solid fa-arrow-trend-down"></i> 0.3s faster</small>
+          </article>
+          <article class="metric-card tilt-card" data-tilt>
+            <span class="metric-label">Active Tickets</span>
+            <strong id="kpiActive">23</strong>
+            <small class="trend warning"><i class="fa-solid fa-arrow-trend-up"></i> 8 from last week</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Category Distribution</h2>
+                <p>AI classification split across recent support volume.</p>
+              </div>
+              <span class="badge">Live</span>
+            </div>
+            <canvas id="categoryDonut"></canvas>
+          </section>
+
+          <section class="panel chart-panel wide-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Ticket Trends</h2>
+                <p>Daily inbound support volume and classification throughput.</p>
+              </div>
+              <span class="badge neutral">30 days</span>
+            </div>
+            <canvas id="trendLine"></canvas>
+          </section>
+
+          <section class="panel heatmap-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Ticket Volume Heatmap</h2>
+                <p>Hourly demand intensity by weekday.</p>
+              </div>
+            </div>
+            <div id="volumeHeatmap" class="heatmap"></div>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Recent Activity</h2>
+                <p>Latest ticket classifications and workflow actions.</p>
+              </div>
+            </div>
+            <div id="activityFeed" class="activity-feed"></div>
+            <button id="loadMoreActivity" class="btn btn-secondary full-width">Load More</button>
+          </section>
+        </div>
+      </section>
+
+      <section id="classifier" class="page">
+        <div class="page-title-row">
+          <div>
+            <p class="section-kicker">Advanced Classifier</p>
+            <h1>Classify and Respond in One Workflow</h1>
+            <p class="page-description">Use semantic classification, sentiment analysis, urgency detection, and response generation in a split-screen workspace.</p>
+          </div>
+        </div>
+
+        <div class="classifier-layout">
+          <section class="panel classifier-input-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Customer Message</h2>
+                <p>Paste text, select an example, or upload CSV for batch processing.</p>
+              </div>
+            </div>
+
+            <label class="field-label" for="customerEmail">Customer email</label>
+            <input id="customerEmail" class="input-control" type="email" value="customer@example.com">
+
+            <div class="editor-toolbar" aria-label="Rich text editor toolbar">
+              <button data-format="bold"><i class="fa-solid fa-bold"></i></button>
+              <button data-format="italic"><i class="fa-solid fa-italic"></i></button>
+              <button data-format="insertUnorderedList"><i class="fa-solid fa-list-ul"></i></button>
+              <select id="examplePrompts" class="select-control" aria-label="Example prompts">
+                <option value="">Example prompts</option>
+                <option>Your app crashed 5 times today. Fix it!</option>
+                <option>How do I reset my password?</option>
+                <option>Please add a dark mode feature for the dashboard.</option>
+                <option>Great service, thank you for the quick help.</option>
+                <option>My payment was deducted twice and I need a refund.</option>
+              </select>
+              <button id="voiceInput" title="Voice input demo"><i class="fa-solid fa-microphone"></i></button>
+            </div>
+
+            <div id="ticketEditor" class="rich-editor" contenteditable="true" role="textbox" aria-label="Customer ticket text">Your app crashed 5 times today. Fix it!</div>
+            <div class="char-progress">
+              <div class="char-meta">
+                <span id="charLabel">38 characters</span>
+                <span>5,000 max</span>
+              </div>
+              <div class="gradient-progress"><span id="charProgress"></span></div>
+            </div>
+
+            <label id="dropZone" class="dropzone">
+              <input id="csvInput" type="file" accept=".csv">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <strong>Drag CSV here or browse files</strong>
+              <span>Accepted columns: text, message, email, customer_email</span>
+            </label>
+
+            <div class="classifier-actions">
+              <button id="classifyButton" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Ticket</button>
+              <button id="submitTicketButton" class="btn btn-secondary"><i class="fa-solid fa-paper-plane"></i> Submit as Ticket</button>
+            </div>
+          </section>
+
+          <section class="panel live-analysis-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Live Analysis</h2>
+                <p>Classification, confidence, sentiment, urgency, and response draft.</p>
+              </div>
+              <span id="analysisState" class="badge neutral">Ready</span>
+            </div>
+
+            <div class="analysis-grid">
+              <div class="confidence-widget">
+                <svg viewBox="0 0 120 120" aria-label="Confidence gauge">
+                  <circle cx="60" cy="60" r="52" class="gauge-bg"></circle>
+                  <circle id="confidenceRing" cx="60" cy="60" r="52" class="gauge-ring"></circle>
+                </svg>
+                <div>
+                  <strong id="confidenceText">0%</strong>
+                  <span id="categoryText">Awaiting input</span>
+                </div>
+              </div>
+
+              <div class="analysis-tile">
+                <span>Sentiment</span>
+                <strong id="sentimentText">Neutral</strong>
+                <div class="waveform"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="analysis-tile">
+                <span>Urgency</span>
+                <strong id="urgencyText">Normal</strong>
+                <div id="urgencyPulse" class="urgency-pulse"></div>
+              </div>
+
+              <div class="analysis-tile">
+                <span>Tags</span>
+                <div id="tagOutput" class="tag-output"></div>
+              </div>
+            </div>
+
+            <div class="response-box">
+              <div class="response-header">
+                <span>Suggested Response</span>
+                <button id="copyResponse" class="inline-action"><i class="fa-regular fa-copy"></i> Copy</button>
+              </div>
+              <div id="responsePreview" class="typewriter-output">Run analysis to generate a response preview.</div>
+            </div>
+
+            <div class="template-gallery">
+              <h3>Response Templates</h3>
+              <div id="templateGallery" class="template-grid"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="analytics" class="page">
+        <div class="page-title-row">
+          <div>
+            <p class="section-kicker">Professional Analytics</p>
+            <h1>Performance and Classification Intelligence</h1>
+            <p class="page-description">Track support operations, AI confidence, category distribution, and team efficiency.</p>
+          </div>
+          <div class="toolbar">
+            <select id="dateRange" class="select-control">
+              <option>Last 7 days</option>
+              <option selected>Last 30 days</option>
+              <option>Last 90 days</option>
+              <option>Custom range</option>
+            </select>
+            <div class="dropdown">
+              <button id="exportButton" class="btn btn-secondary"><i class="fa-solid fa-download"></i> Export</button>
+              <div id="exportMenu" class="dropdown-menu">
+                <a href="/export-report">PDF report</a>
+                <button data-export="csv">CSV</button>
+                <button data-export="excel">Excel</button>
+              </div>
+            </div>
+            <button id="refreshAnalytics" class="btn btn-primary"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+        </div>
+
+        <div class="analytics-kpis">
+          <article class="spark-card"><span>Precision</span><strong>94.7%</strong><canvas id="sparkPrecision"></canvas></article>
+          <article class="spark-card"><span>Automation Rate</span><strong>88.3%</strong><canvas id="sparkAutomation"></canvas></article>
+          <article class="spark-card"><span>Escalation Rate</span><strong>6.4%</strong><canvas id="sparkEscalation"></canvas></article>
+          <article class="spark-card"><span>SLA Attainment</span><strong>97.1%</strong><canvas id="sparkSla"></canvas></article>
+        </div>
+
+        <div class="analytics-layout">
+          <section class="panel"><h2>Daily Volume by Category</h2><canvas id="stackedBar"></canvas></section>
+          <section class="panel"><h2>Performance Radar</h2><canvas id="radarChart"></canvas></section>
+          <section class="panel"><h2>Resolution Funnel</h2><div id="funnelChart" class="funnel-chart"></div></section>
+          <section class="panel"><h2>Interactive Word Cloud</h2><div id="wordCloud" class="word-cloud"></div></section>
+          <section class="panel wide-panel"><h2>Category Transition Flow</h2><div id="sankeyDiagram" class="sankey-diagram"></div></section>
+        </div>
+
+        <section class="panel data-table-panel">
+          <div class="panel-header">
+            <div><h2>Operational Data Table</h2><p>Sortable support activity records with bulk action controls.</p></div>
+            <div class="table-actions">
+              <input id="analyticsSearch" class="input-control compact" type="search" placeholder="Search records">
+              <select id="pageSize" class="select-control"><option>10</option><option>25</option><option>50</option></select>
+              <button class="btn btn-secondary" id="bulkActions">Bulk Actions</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="selectAllRows"></th>
+                  <th data-sort="created_at">Date</th>
+                  <th data-sort="category">Category</th>
+                  <th data-sort="confidence">Confidence</th>
+                  <th data-sort="response_time_ms">Response Time</th>
+                  <th data-sort="sentiment">Sentiment</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="history" class="page">
+        <div class="page-title-row">
+          <div>
+            <p class="section-kicker">Ticket History</p>
+            <h1>Search, Filter, and Manage Tickets</h1>
+            <p class="page-description">Use advanced filters, ticket cards, and detail actions for operational review.</p>
+          </div>
+        </div>
+
+        <div class="history-layout">
+          <aside class="panel filter-panel">
+            <h2>Advanced Filters</h2>
+            <label class="field-label">Search</label>
+            <input id="historySearch" class="input-control" type="search" placeholder="Search ticket text, email, or ID">
+
+            <label class="field-label">Category</label>
+            <div class="check-grid">
+              <label><input type="checkbox" name="categoryFilter" value="Complaint"> Complaint</label>
+              <label><input type="checkbox" name="categoryFilter" value="Inquiry"> Inquiry</label>
+              <label><input type="checkbox" name="categoryFilter" value="Feature Request"> Feature Request</label>
+              <label><input type="checkbox" name="categoryFilter" value="Bug Report"> Bug Report</label>
+              <label><input type="checkbox" name="categoryFilter" value="Thank You"> Thank You</label>
+            </div>
+
+            <label class="field-label">Date range</label>
+            <div class="date-pair">
+              <input id="dateFrom" class="input-control" type="date">
+              <input id="dateTo" class="input-control" type="date">
+            </div>
+
+            <label class="field-label">Confidence threshold: <span id="confidenceFilterValue">0%</span></label>
+            <input id="confidenceFilter" type="range" min="0" max="100" value="0">
+
+            <label class="field-label">Sentiment</label>
+            <div class="radio-row">
+              <label><input type="radio" name="sentimentFilter" value="" checked> All</label>
+              <label><input type="radio" name="sentimentFilter" value="positive"> Positive</label>
+              <label><input type="radio" name="sentimentFilter" value="neutral"> Neutral</label>
+              <label><input type="radio" name="sentimentFilter" value="negative"> Negative</label>
+            </div>
+
+            <label class="toggle-row"><input id="urgentOnly" type="checkbox"> Urgent tickets only</label>
+            <button id="applyFilters" class="btn btn-primary full-width">Apply Filters</button>
+          </aside>
+
+          <section class="ticket-card-zone">
+            <div id="ticketCards" class="ticket-cards"></div>
+            <div class="pagination">
+              <button id="prevPage" class="btn btn-secondary">Previous</button>
+              <span id="historyPageInfo">Page 1</span>
+              <button id="nextPage" class="btn btn-secondary">Next</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings" class="page">
+        <div class="page-title-row">
+          <div>
+            <p class="section-kicker">System Settings</p>
+            <h1>Configuration Center</h1>
+            <p class="page-description">Configure behavior, appearance, API settings, and team access controls.</p>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <nav class="settings-tabs" aria-label="Settings sections">
+            <button class="settings-tab active" data-settings="general">General</button>
+            <button class="settings-tab" data-settings="classification">Classification</button>
+            <button class="settings-tab" data-settings="api">API Configuration</button>
+            <button class="settings-tab" data-settings="appearance">Appearance</button>
+            <button class="settings-tab" data-settings="team">Team Management</button>
+          </nav>
+
+          <div class="panel settings-panel">
+            <div class="settings-section active" id="settings-general">
+              <h2>General Settings</h2>
+              <label class="field-label">System name</label>
+              <input class="input-control" value="Calder AI Workflow Automation">
+              <label class="field-label">Default language</label>
+              <select class="select-control"><option>English</option><option>Spanish</option><option>French</option></select>
+              <label class="field-label">Timezone</label>
+              <select class="select-control"><option>Asia/Karachi</option><option>UTC</option><option>America/New_York</option></select>
+            </div>
+
+            <div class="settings-section" id="settings-classification">
+              <h2>Classification Settings</h2>
+              <label class="field-label">Confidence threshold: <span id="thresholdValue">72%</span></label>
+              <input id="confidenceThreshold" type="range" min="0" max="100" value="72">
+              <label class="field-label">Custom categories</label>
+              <div id="customCategories" class="category-editor"></div>
+              <button id="addCategory" class="btn btn-secondary">Add Category</button>
+              <label class="field-label">Response template editor</label>
+              <textarea class="input-control textarea-control">Thank you for contacting Calder Support. We have reviewed your request and will follow up with the next best action.</textarea>
+            </div>
+
+            <div class="settings-section" id="settings-api">
+              <h2>API Configuration</h2>
+              <label class="field-label">API key</label>
+              <div class="secret-field"><input class="input-control" value="sk-calder-demo-key" type="password"><button class="btn btn-secondary">Rotate</button></div>
+              <label class="field-label">Rate limit</label>
+              <input class="input-control" value="90 requests per minute">
+              <label class="field-label">Logging level</label>
+              <select class="select-control"><option>INFO</option><option>WARNING</option><option>ERROR</option><option>DEBUG</option></select>
+            </div>
+
+            <div class="settings-section" id="settings-appearance">
+              <h2>Appearance</h2>
+              <label class="toggle-row"><input id="systemTheme" type="checkbox"> Follow system theme</label>
+              <label class="field-label">Accent color</label>
+              <input id="accentPicker" class="color-control" type="color" value="#3B82F6">
+              <label class="field-label">Density</label>
+              <select id="densitySelect" class="select-control"><option>Comfortable</option><option>Compact</option></select>
+            </div>
+
+            <div class="settings-section" id="settings-team">
+              <h2>Team Management</h2>
+              <div class="team-grid">
+                <div><strong>Admin</strong><span>Full system access</span></div>
+                <div><strong>Editor</strong><span>Classify and manage tickets</span></div>
+                <div><strong>Viewer</strong><span>Read-only analytics access</span></div>
+              </div>
+              <label class="field-label">Invite new user</label>
+              <div class="secret-field"><input id="inviteEmail" class="input-control" placeholder="teammate@company.com"><button id="inviteUser" class="btn btn-primary">Send Invite</button></div>
+            </div>
+
+            <div class="settings-actions">
+              <button id="saveSettings" class="btn btn-primary">Save Settings</button>
+              <button class="btn btn-secondary">Reset Defaults</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-nav-item active" data-page="dashboard"><i class="fa-solid fa-chart-line"></i><span>Home</span></button>
+      <button class="bottom-nav-item" data-page="classifier"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span></button>
+      <button class="bottom-nav-item" data-page="analytics"><i class="fa-solid fa-chart-pie"></i><span>Data</span></button>
+      <button class="bottom-nav-item" data-page="history"><i class="fa-solid fa-clock-rotate-left"></i><span>Tickets</span></button>
+      <button class="bottom-nav-item" data-page="settings"><i class="fa-solid fa-gear"></i><span>Config</span></button>
+    </nav>
+  </div>
+
+  <div id="ticketModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal panel">
+      <button id="closeModal" class="modal-close" aria-label="Close ticket detail"><i class="fa-solid fa-xmark"></i></button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>

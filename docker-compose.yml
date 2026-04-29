@@ -1,0 +1,11 @@
+services:
+  calder-automation:
+    build: .
+    container_name: calder-automation-system
+    ports:
+      - "8000:8000"
+    environment:
+      - CALDER_DISABLE_EMBEDDINGS=false
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
