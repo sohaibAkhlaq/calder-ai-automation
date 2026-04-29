@@ -28,6 +28,20 @@
   --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
 }
 
+:root.blue {
+  --primary: #062D8A;
+  --secondary: #0EA5E9;
+  --accent: #60A5FA;
+  --background: linear-gradient(180deg, #EAF6FF 0%, #F8FBFF 100%);
+  --surface: #FFFFFF;
+  --text-primary: #07203A;
+  --text-secondary: #0B4A6F;
+  --border: #D6E9FB;
+  --glass: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(14, 165, 233, 0.08);
+  --shadow: 0 20px 40px -10px rgba(6, 45, 138, 0.08);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -451,7 +465,24 @@ h3 {
 
 .chart-panel canvas {
   width: 100% !important;
-  min-height: 290px;
+  height: 11rem !important;
+  max-height: 60vh;
+}
+
+/* Consistent default canvas sizing to avoid unusual heights */
+.panel canvas {
+  width: 100% !important;
+  height: 11rem !important;
+}
+
+/* Small sparkline cards */
+.spark-card canvas {
+  height: 3rem !important;
+}
+
+/* Wider panels should be taller */
+.wide-panel canvas {
+  height: 18rem !important;
 }
 
 .panel-header {

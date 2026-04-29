@@ -40,7 +40,14 @@ def capture_all_screenshots(base_url: str = "http://localhost:8000") -> None:
     driver = webdriver.Chrome(options=options)
     wait = WebDriverWait(driver, 15)
     try:
+        # Load app, set theme to blue in localStorage, then reload to apply
         driver.get(base_url)
+        try:
+            driver.execute_script("window.localStorage.setItem('calder-enterprise-theme','blue');")
+            driver.refresh()
+        except Exception:
+            # Fallback: some Chrome setups restrict localStorage access immediately; ignore and continue
+            pass
         wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, ".app-header")))
         capture(driver, "01_dashboard_main", "Main dashboard view")
 
